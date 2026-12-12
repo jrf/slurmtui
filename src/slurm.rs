@@ -645,7 +645,7 @@ fn fetch_accounting_job_detail(job_id: &str) -> Result<JobDetail, String> {
             "--parsable2",
             "--noheader",
             "--allocations",
-            "--expand-pattern",
+            "--expand-patterns",
             "--delimiter",
             ACCOUNTING_DELIMITER,
             &format_arg,

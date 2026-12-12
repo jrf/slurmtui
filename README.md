@@ -88,5 +88,5 @@ readable from the machine running SlurmTUI.
 
 ## Requirements
 
-- Slurm CLI tools (`squeue`, `sinfo`, `sacct`, `scontrol`, `sbatch`, `scancel`); archived logs require `sacct --expand-pattern` support
+- Slurm CLI tools (`squeue`, `sinfo`, `sacct`, `scontrol`, `sbatch`, `scancel`); archived logs require `sacct --expand-patterns` support
 - A terminal with Unicode support
