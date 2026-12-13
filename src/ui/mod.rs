@@ -92,7 +92,7 @@ fn render_tab_bar(frame: &mut Frame, area: Rect, app: &App) {
         .borders(Borders::ALL)
         .border_style(Style::default().fg(colors::fg_gutter()))
         .title(Span::styled(
-            " slurmtui ",
+            " slurmterm ",
             Style::default()
                 .fg(colors::blue())
                 .add_modifier(Modifier::BOLD),

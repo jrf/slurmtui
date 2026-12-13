@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 const DEFAULT_JOBS_REFRESH_SECONDS: u64 = 10;
@@ -59,7 +59,23 @@ fn config_path() -> Option<PathBuf> {
         .filter(|value| !value.is_empty())
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .map(|root| root.join("slurmtui").join("config.toml"))
+        .map(|root| config_file(&root))
+}
+
+const CONFIG_DIR: &str = "slurmterm";
+/// Directory used before the rename to slurmterm; still read if the new one is absent.
+const LEGACY_CONFIG_DIR: &str = "slurmtui";
+
+/// Config file under `root`, preferring `slurmterm/config.toml` and falling
+/// back to the pre-rename `slurmtui/config.toml` when only that exists.
+pub fn config_file(root: &Path) -> PathBuf {
+    let current = root.join(CONFIG_DIR).join("config.toml");
+    let legacy = root.join(LEGACY_CONFIG_DIR).join("config.toml");
+    if !current.exists() && legacy.exists() {
+        legacy
+    } else {
+        current
+    }
 }
 
 fn parse(content: &str) -> Option<Config> {
@@ -107,6 +123,29 @@ fn nonempty_string(values: &toml::Value, key: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn config_file_prefers_new_dir_and_falls_back_to_legacy() {
+        let root = std::env::temp_dir().join(format!("slurmterm-config-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let current = root.join(CONFIG_DIR).join("config.toml");
+        let legacy = root.join(LEGACY_CONFIG_DIR).join("config.toml");
+
+        // Neither exists: use the new location.
+        assert_eq!(config_file(&root), current);
+
+        // Only the legacy file exists: keep reading it.
+        std::fs::create_dir_all(legacy.parent().unwrap()).unwrap();
+        std::fs::write(&legacy, "").unwrap();
+        assert_eq!(config_file(&root), legacy);
+
+        // Both exist: the new location wins.
+        std::fs::create_dir_all(current.parent().unwrap()).unwrap();
+        std::fs::write(&current, "").unwrap();
+        assert_eq!(config_file(&root), current);
+
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn parses_runtime_defaults() {

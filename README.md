@@ -1,4 +1,4 @@
-# slurmtui
+# slurmterm
 
 A terminal UI for managing Slurm HPC cluster jobs, built with Rust.
 
@@ -23,12 +23,14 @@ just install
 ## Usage
 
 ```bash
-slurmtui
+slurmterm
 ```
 
 ## Configuration
 
-All settings are optional and load from `~/.config/slurmtui/config.toml`.
+All settings are optional and load from `~/.config/slurmterm/config.toml`
+(an existing `~/.config/slurmtui/config.toml` from before the rename is still
+read if the new file doesn't exist).
 Durations are positive whole seconds; invalid values fall back individually.
 
 ```toml
@@ -45,11 +47,11 @@ default_history_range = "week"    # "today", "week", or "month"
 
 ## Themes
 
-SlurmTUI uses `tokyo-night-moon` by default. Press `t` to open the theme picker;
+SlurmTerm uses `tokyo-night-moon` by default. Press `t` to open the theme picker;
 moving through the list previews each theme, `Enter` keeps it for the current
 session, and `Esc` or `q` restores the previous theme. Picker changes never
 rewrite `config.toml`; set the startup theme directly in
-`~/.config/slurmtui/config.toml`:
+`~/.config/slurmterm/config.toml`:
 
 ```toml
 theme = "~/.config/themes/catppuccin-mocha.toml"
@@ -57,7 +59,7 @@ theme_catalog = "~/.config/themes/catalog.toml"
 ```
 
 `theme` is loaded directly. `theme_catalog` contains an explicit `themes = [...]`
-array used by the picker. SlurmTUI never scans a theme directory. A theme can
+array used by the picker. SlurmTerm never scans a theme directory. A theme can
 add a `[slurm]` section with `background`, `selection`,
 `text`, `text_dim`, `text_muted`, `hint`, `border`, `heading`, `completing`,
 `key`, `success`, `completed`, `pending`, `accent`, `warning`, `error`, or
@@ -84,7 +86,7 @@ When a completed job has left the controller, details come from `sacct`.
 Archived log filenames are expanded by Slurm (including `%j`, `%x`, and array
 patterns `%A_%a`); relative paths use the job's working directory. If stderr was
 not configured separately, it shares stdout. Log files must still exist and be
-readable from the machine running SlurmTUI.
+readable from the machine running SlurmTerm.
 
 ## Requirements
 

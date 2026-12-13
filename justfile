@@ -8,7 +8,7 @@ release:
     cargo build --release
 
 install: release
-    cp target/release/slurmtui ~/.cargo/bin/
+    cp target/release/slurmterm ~/.cargo/bin/
 
 run:
     cargo run

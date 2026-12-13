@@ -271,7 +271,7 @@ fn valid_theme_name(name: &str) -> bool {
 }
 
 fn read_config_value(root: &Path, requested_key: &str) -> Option<String> {
-    let content = std::fs::read_to_string(root.join("slurmtui").join("config.toml")).ok()?;
+    let content = std::fs::read_to_string(crate::config::config_file(root)).ok()?;
     for line in content.lines() {
         let line = line.trim();
         if line.starts_with('[') {
@@ -516,7 +516,7 @@ mod tests {
         let root = test_config_root();
         let themes_dir = root.join("themes");
         std::fs::create_dir_all(&themes_dir).unwrap();
-        std::fs::create_dir_all(root.join("slurmtui")).unwrap();
+        std::fs::create_dir_all(root.join("slurmterm")).unwrap();
         std::fs::write(
             themes_dir.join("synthetic-theme.toml"),
             "[colors]\nblue = \"#112233\"\npurple = \"#445566\"\n",
@@ -537,7 +537,7 @@ mod tests {
         )
         .unwrap();
         std::fs::write(
-            root.join("slurmtui/config.toml"),
+            root.join("slurmterm/config.toml"),
             format!(
                 "theme = \"{}\"\ntheme_catalog = \"{}\"\n",
                 themes_dir.join("synthetic-theme.toml").display(),
@@ -570,7 +570,7 @@ mod tests {
     fn test_config_root() -> PathBuf {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         std::env::temp_dir().join(format!(
-            "slurmtui-theme-test-{}-{}",
+            "slurmterm-theme-test-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ))
